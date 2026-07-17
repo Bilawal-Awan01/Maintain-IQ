@@ -70,27 +70,34 @@ export default function TechnicianPortal() {
 
     try {
       if (file) {
+        console.log("Technician selected file:", file.name);
         const fileExt = file.name.split('.').pop();
-        const fileName = `${Math.random()}.${fileExt}`;
+        const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 7)}.${fileExt}`;
         const filePath = `tech-completions/${fileName}`;
 
+        // 👉 Capital 'Evidence' bucket use ho rahi hai
         const { error: uploadError } = await supabase.storage
-          .from('evidence')
+          .from('Evidence')
           .upload(filePath, file);
 
         if (uploadError) {
-          console.error("Upload Error:", uploadError);
+          console.error("Tech Photo Upload Error:", uploadError);
+          alert("Photo Upload Failed: " + uploadError.message);
         } else {
-          const { data } = supabase.storage.from('evidence').getPublicUrl(filePath);
+          const { data } = supabase.storage.from('Evidence').getPublicUrl(filePath);
           techImageUrl = data.publicUrl;
+          console.log("Tech Photo Public URL:", techImageUrl);
         }
+      } else {
+        console.log("No completion photo selected by technician.");
       }
 
+      // Update issue table with completion image URL
       const { error } = await supabase
         .from('issues')
         .update({ 
           status: 'Completed', 
-          tech_image: techImageUrl // 👈 Save completion image
+          tech_image: techImageUrl 
         })
         .eq('id', issueId);
 
@@ -164,21 +171,22 @@ export default function TechnicianPortal() {
                   <p className="text-sm text-gray-400 mb-3">{task.description}</p>
                   <p className="text-xs text-gray-500 mb-4">Asset: <span className="text-white">{task.assets?.name}</span></p>
                   
-                  {/* 👉 Image Upload for Proof */}
+                  {/* 👉 Image Upload for Proof (FIXED ID AND CLICK HANDLER) */}
                   <div className="bg-black/30 p-3 rounded-lg border border-white/5 space-y-3">
                     <label className="block text-xs text-yellow-400 font-bold">Upload Completion Photo:</label>
                     <input 
                       type="file" 
                       accept="image/*" 
-                      id={`file-${task.id}`} 
-                      className="text-xs text-gray-400 file:mr-3 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:bg-yellow-500 file:text-gray-900"
+                      id={`file-input-${task.id}`} 
+                      className="w-full text-xs text-gray-400 file:mr-3 file:py-1 file:px-2 file:rounded file:border-0 file:text-xs file:bg-yellow-500 file:text-gray-900 cursor-pointer"
                     />
                     <button 
                       onClick={() => {
-                        const fileInput = document.getElementById(`file-${task.id}`);
-                        handleTechComplete(task.id, fileInput.files[0]);
+                        const fileElement = document.getElementById(`file-input-${task.id}`);
+                        const selectedFile = fileElement ? fileElement.files[0] : null;
+                        handleTechComplete(task.id, selectedFile);
                       }} 
-                      className="w-full bg-yellow-500 text-gray-900 font-bold py-2 rounded-lg text-sm hover:bg-yellow-400 transition-all"
+                      className="w-full bg-yellow-500 text-gray-900 font-bold py-2 rounded-lg text-sm hover:bg-yellow-400 transition-all flex items-center justify-center gap-1"
                     >
                       Complete Task ✅
                     </button>
@@ -197,7 +205,7 @@ export default function TechnicianPortal() {
                   <h3 className="font-bold text-lg line-through text-gray-400">{task.title}</h3>
                   <p className="text-xs text-gray-500 mt-2">Asset: {task.assets?.name}</p>
                   {task.tech_image && (
-                    <img src={task.tech_image} alt="Done" className="w-20 h-14 object-cover rounded mt-2 border border-white/10" />
+                    <img src={task.tech_image} alt="Done" className="w-32 h-20 object-cover rounded mt-2 border border-white/10" />
                   )}
                   <span className="bg-green-500/20 text-green-400 px-2 py-1 rounded inline-block mt-2 text-xs">Completed</span>
                 </div>

@@ -27,32 +27,49 @@ export default function AssetDetails() {
     let imageUrl = null;
 
     try {
-      // 1. Image Upload Logic (using 'evidence' bucket)
+      console.log("Selected Image File Status:", imageFile); // 👈 Yeh test karega ke photo select hui ya nahi
+
+      // 1. Image Upload Logic (using 'Evidence' bucket)
       if (imageFile) {
+        console.log("Starting upload process for:", imageFile.name);
+        
         const fileExt = imageFile.name.split('.').pop();
-        const fileName = `${Math.random()}.${fileExt}`;
+        const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 7)}.${fileExt}`; // More secure file name
         const filePath = `user-reports/${fileName}`;
 
-        const { error: uploadError } = await supabase.storage
-          .from('evidence')
-          .upload(filePath, imageFile);
+        // Supabase bucket mein upload request
+        const { data: uploadData, error: uploadError } = await supabase.storage
+          .from('Evidence')
+          .upload(filePath, imageFile, {
+            cacheControl: '3600',
+            upsert: false
+          });
 
         if (uploadError) {
-          console.error("Upload error:", uploadError);
+          console.error("Supabase Storage Upload Error Details:", uploadError);
+          alert("Storage Upload Failed: " + uploadError.message);
         } else {
-          const { data } = supabase.storage.from('evidence').getPublicUrl(filePath);
+          console.log("Upload successful! File path:", uploadData.path);
+          
+          // Public URL generate karna
+          const { data } = supabase.storage.from('Evidence').getPublicUrl(filePath);
           imageUrl = data.publicUrl;
+          console.log("Generated Public URL:", imageUrl); // 👈 Agar yahan URL print ho gaya toh database mein lazmi jayega
         }
+      } else {
+        console.log("No image was selected by the user.");
       }
 
       // 2. Insert Issue into Database
+      console.log("Inserting into database with image URL:", imageUrl);
+      
       const { error } = await supabase.from('issues').insert([
         { 
           title, 
           description, 
           asset_id: id, 
           status: 'Open', 
-          user_image: imageUrl // 👈 Save Image URL
+          user_image: imageUrl // 👈 exact database column mapping
         }
       ]);
 
@@ -61,16 +78,20 @@ export default function AssetDetails() {
         setTitle('');
         setDescription('');
         setImageFile(null);
+        
+        // Form input field ko reset karne ke liye
+        const fileInput = document.getElementById('user-image-input');
+        if (fileInput) fileInput.value = '';
       } else {
+        console.error("Database Insert Error:", error);
         alert("Database Error: " + error.message);
       }
     } catch (err) {
-      console.error(err);
+      console.error("Catch Block Error:", err);
     } finally {
       setLoading(false);
     }
   };
-
   if (!asset) return <div className="text-white p-10">Loading Asset Details...</div>;
 
   return (
