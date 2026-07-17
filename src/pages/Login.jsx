@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../Lib/supabase';
-import { CheckSquare, ArrowRight, Wrench } from 'lucide-react';
+import { Shield, Wrench } from 'lucide-react'; // Shield icon added for admin feel
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -29,27 +29,30 @@ export default function Login() {
   };
 
   return (
-    // Dark background with hidden overflow for the glowing orbs
-    <div className="relative flex min-h-screen items-center justify-center bg-gray-950 px-4 overflow-hidden font-sans">
+    // Dark futuristic background
+    <div className="relative flex min-h-screen items-center justify-center bg-[#070B14] px-4 overflow-hidden font-sans">
       
       {/* Background Glowing Orbs */}
-      <div className="absolute top-1/4 left-1/4 h-72 w-72 rounded-full bg-cyan-500/30 blur-[100px] mix-blend-screen"></div>
-      <div className="absolute bottom-1/4 right-1/4 h-72 w-72 rounded-full bg-fuchsia-600/30 blur-[100px] mix-blend-screen"></div>
+      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-[#00F5FF]/10 rounded-full blur-[150px] pointer-events-none"></div>
+      <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-[#A855F7]/10 rounded-full blur-[150px] pointer-events-none"></div>
 
       {/* Glassmorphism Card */}
-      <div className="relative z-10 w-full max-w-md space-y-8 rounded-2xl border border-white/10 bg-white/5 p-8 shadow-[0_4px_30px_rgba(0,0,0,0.1)] backdrop-blur-xl">
+      <div className="relative z-10 w-full max-w-md space-y-8 rounded-3xl border border-white/10 bg-[#0F172A]/60 p-8 shadow-[0_0_40px_rgba(0,0,0,0.5)] backdrop-blur-2xl">
         
-        <div>
-          <h2 className="text-center text-3xl font-extrabold tracking-tight text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.3)]">
-            Maintain<span className="text-cyan-400 drop-shadow-[0_0_10px_rgba(34,211,238,0.8)]">IQ</span>
+        <div className="flex flex-col items-center">
+          <div className="bg-[#00F5FF]/10 p-4 rounded-2xl border border-[#00F5FF]/30 shadow-[0_0_20px_rgba(0,245,255,0.2)] mb-6">
+            <Shield size={32} className="text-[#00F5FF]" />
+          </div>
+          <h2 className="text-center text-3xl font-extrabold tracking-wider text-white font-mono">
+            MAINTAIN<span className="text-[#00F5FF]">IQ</span>
           </h2>
-          <p className="mt-2 text-center text-sm text-gray-300">
-            System Access Required
+          <p className="mt-2 text-center text-[10px] font-bold tracking-widest uppercase text-[#94A3B8]">
+            Super Admin Access Terminal
           </p>
         </div>
         
         {error && (
-          <div className="rounded-lg border border-red-500/50 bg-red-500/10 p-4 text-sm text-red-200 backdrop-blur-md">
+          <div className="rounded-xl border border-[#FF4D6D]/30 bg-[#FF4D6D]/10 p-4 text-sm text-[#FF4D6D] backdrop-blur-md text-center font-medium shadow-[0_0_15px_rgba(255,77,109,0.15)]">
             {error}
           </div>
         )}
@@ -57,26 +60,26 @@ export default function Login() {
         <form className="mt-8 space-y-6" onSubmit={handleLogin}>
           <div className="space-y-5">
             <div>
-              <label className="block text-xs font-medium uppercase tracking-wider text-gray-400">
-                Email Address
+              <label className="block text-[10px] font-bold uppercase tracking-widest text-[#64748B] mb-2">
+                Terminal ID (Email)
               </label>
               <input
                 type="email"
                 required
-                className="mt-1 block w-full rounded-lg border border-white/10 bg-black/20 px-4 py-3 text-white placeholder-gray-500 backdrop-blur-sm transition-all focus:border-cyan-400 focus:outline-none focus:ring-1 focus:ring-cyan-400 sm:text-sm"
+                className="mt-1 block w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3.5 text-white placeholder-[#64748B] transition-all focus:border-[#00F5FF] focus:outline-none focus:shadow-[0_0_12px_rgba(0,245,255,0.15)] font-mono sm:text-sm"
                 placeholder="admin@maintainiq.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
             </div>
             <div>
-              <label className="block text-xs font-medium uppercase tracking-wider text-gray-400">
-                Password
+              <label className="block text-[10px] font-bold uppercase tracking-widest text-[#64748B] mb-2">
+                Authorization Code (Password)
               </label>
               <input
                 type="password"
                 required
-                className="mt-1 block w-full rounded-lg border border-white/10 bg-black/20 px-4 py-3 text-white placeholder-gray-500 backdrop-blur-sm transition-all focus:border-cyan-400 focus:outline-none focus:ring-1 focus:ring-cyan-400 sm:text-sm"
+                className="mt-1 block w-full rounded-xl border border-white/10 bg-black/40 px-4 py-3.5 text-white placeholder-[#64748B] transition-all focus:border-[#00F5FF] focus:outline-none focus:shadow-[0_0_12px_rgba(0,245,255,0.15)] font-mono sm:text-sm"
                 placeholder="••••••••"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -87,21 +90,24 @@ export default function Login() {
           <button
             type="submit"
             disabled={loading}
-            className="group relative flex w-full justify-center rounded-lg bg-cyan-500 px-4 py-3 text-sm font-bold tracking-wide text-gray-900 shadow-[0_0_15px_rgba(34,211,238,0.4)] transition-all hover:bg-cyan-400 hover:shadow-[0_0_25px_rgba(34,211,238,0.6)] focus:outline-none disabled:opacity-50"
+            className="group relative flex w-full justify-center rounded-xl bg-[#00F5FF] px-4 py-3.5 text-sm font-bold tracking-widest uppercase text-[#061018] shadow-[0_0_20px_rgba(0,245,255,0.2)] transition-all hover:bg-[#67F9FF] hover:shadow-[0_0_25px_rgba(0,245,255,0.4)] focus:outline-none disabled:opacity-50"
           >
             {loading ? 'AUTHENTICATING...' : 'INITIALIZE LOGIN'}
           </button>
         </form>
-        {/* --- 👉 TECHNICIAN GATEWAY (NEW SECTION) --- */}
-        <div className="mt-8 pt-6 border-t border-white/5 text-center">
-          <p className="text-gray-400 text-sm mb-3">Are you a staff technician?</p>
+        
+        {/* --- 👉 TECHNICIAN GATEWAY --- */}
+        <div className="mt-8 pt-6 border-t border-white/10 text-center">
+          <p className="text-[#64748B] text-xs mb-4 uppercase tracking-widest font-bold">Field Unit Access</p>
           <button 
             onClick={() => navigate('/technician')} 
-            className="w-full bg-yellow-500/10 border border-yellow-500/20 text-yellow-400 font-medium p-3 rounded-lg hover:bg-yellow-500/20 transition-all flex items-center justify-center gap-2 text-sm"
+            className="w-full bg-[#A855F7]/10 border border-[#A855F7]/30 text-[#A855F7] font-bold tracking-wider uppercase p-3 rounded-xl hover:bg-[#A855F7]/20 hover:shadow-[0_0_15px_rgba(168,85,247,0.2)] transition-all flex items-center justify-center gap-2 text-xs"
           >
-            <Wrench size={16} /> Register / Login as Technician
+            <Wrench size={16} /> Tech Node Gateway
           </button>
+        </div>
+
       </div>
     </div>
-  </div>
-  )};
+  );
+}

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { supabase } from '../Lib/supabase';
 import { QRCodeCanvas } from 'qrcode.react';
-import { Server, Tags, LogOut, Users, MapPin, QrCode, Plus, Trash2, Settings, Bell, User, Palette, ShieldAlert } from 'lucide-react';
+import { Server, Tags, LogOut, Users, MapPin, QrCode, Plus, Trash2, Settings, Bell, User, Palette, ShieldAlert, ChevronRight, CheckCircle, Clock } from 'lucide-react';
 import { useNavigate, Link } from 'react-router-dom';
 
 export default function Dashboard() {
@@ -29,14 +29,13 @@ export default function Dashboard() {
 
   // App Settings States (Local)
   const [emailAlerts, setEmailAlerts] = useState(true);
-  const [darkMode, setDarkMode] = useState(true);
+  const [darkMode, setDarkMode] = useState(true); 
 
   const fetchData = async () => {
     try {
       setLoading(true);
       setPageError('');
 
-      // Get Admin Email from Session
       const { data: { session } } = await supabase.auth.getSession();
       if (session?.user) setAdminEmail(session.user.email);
 
@@ -66,7 +65,6 @@ export default function Dashboard() {
     navigate('/login');
   };
 
-  // --- CRUD FUNCTIONS ---
   const handleAddAsset = async (e) => {
     e.preventDefault();
     const { error } = await supabase.from('assets').insert([{ name: assetName, location: assetLocation }]);
@@ -102,7 +100,6 @@ export default function Dashboard() {
     if (!error) fetchData();
   };
 
-  // 👉 DANGER ZONE: Clear Completed Tickets
   const clearCompletedTickets = async () => {
     if (window.confirm("⚠️ Warning: Are you sure you want to permanently delete all completed tickets from the database?")) {
       const { error } = await supabase.from('issues').delete().eq('status', 'Completed');
@@ -115,7 +112,6 @@ export default function Dashboard() {
     }
   };
 
-  // Generate recent notifications from issues
   const recentNotifications = issues.slice(0, 5).map(issue => ({
     id: issue.id,
     type: issue.status === 'Completed' ? 'success' : 'alert',
@@ -126,140 +122,181 @@ export default function Dashboard() {
   const unreadCount = issues.filter(i => i.status === 'Open').length;
 
   return (
-    <div className="flex min-h-screen bg-gray-950 text-white font-sans">
-      
-      {/* SIDEBAR */}
-      <div className="w-64 border-r border-white/10 bg-gray-900 p-6 flex flex-col fixed h-full z-20">
-        <h1 className="text-2xl font-bold mb-10 text-cyan-400">MaintainIQ</h1>
-        <nav className="flex flex-col gap-4 flex-1">
-          <button onClick={() => setActiveTab('assets')} className={`flex items-center gap-3 p-3 rounded-lg transition-all ${activeTab === 'assets' ? 'bg-cyan-500/20 text-cyan-400' : 'hover:bg-white/5'}`}>
-            <Server size={20} /> Active Assets
-          </button>
-          <button onClick={() => setActiveTab('issues')} className={`flex items-center gap-3 p-3 rounded-lg transition-all ${activeTab === 'issues' ? 'bg-fuchsia-500/20 text-fuchsia-400' : 'hover:bg-white/5'}`}>
-            <Tags size={20} /> Tickets ({issues.length})
-          </button>
-          <button onClick={() => setActiveTab('technicians')} className={`flex items-center gap-3 p-3 rounded-lg transition-all ${activeTab === 'technicians' ? 'bg-yellow-500/20 text-yellow-400' : 'hover:bg-white/5'}`}>
-            <Users size={20} /> Technicians
-          </button>
-          
-          {/* 👉 NEW SETTINGS TAB */}
-          <button onClick={() => setActiveTab('settings')} className={`flex items-center gap-3 p-3 rounded-lg transition-all mt-4 border-t border-white/10 pt-6 ${activeTab === 'settings' ? 'text-white' : 'text-gray-400 hover:text-white'}`}>
-            <Settings size={20} /> Settings
-          </button>
-
-          <Link 
-            to="/technician" 
-            target="_blank" 
-            className="flex items-center justify-center gap-2 p-3 rounded-lg text-yellow-400 border border-yellow-500/30 bg-yellow-500/10 hover:bg-yellow-500/20 transition-all font-bold mt-6 text-sm"
-          >
-            Open Technician Portal ↗
-          </Link>
-        </nav>
-        <button onClick={handleLogout} className="flex items-center gap-3 p-3 rounded-lg hover:bg-red-500/10 text-red-400 mt-auto">
-          <LogOut size={20} /> Logout
-        </button>
+    //  CHANGED: h-screen aur overflow-hidden laga diya (App Layout)
+// Dashboard.jsx ki sab se pehli div
+<div className="flex h-screen w-screen font-sans bg-[#070B14] text-[#F8FAFC] relative overflow-hidden">      
+      {/* Background Effects (Absolute, no overflow properties) */}
+      <div className="absolute inset-0 z-0 pointer-events-none">
+        <div className="absolute top-[-10%] left-[-5%] w-[40%] h-[40%] rounded-full bg-[#00F5FF]/10 blur-[120px]"></div>
+        <div className="absolute bottom-[-10%] right-[-5%] w-[35%] h-[35%] rounded-full bg-[#A855F7]/10 blur-[120px]"></div>
       </div>
 
-      {/* MAIN CONTENT AREA */}
-      <div className="flex-1 ml-64 flex flex-col relative">
+      {/* 🚀 GLASS SIDEBAR (Fixed w-64, flex-shrink-0 to lock it) */}
+{/* 🚀 GLASS SIDEBAR */}
+        <div className="w-64 h-full z-20 flex flex-col bg-[#070B14]/80 backdrop-blur-xl border-r border-white/10 flex-shrink-0 relative overflow-y-auto">        <div className="p-6 flex items-center gap-3">
+          <div className="bg-[#00F5FF]/10 p-2 rounded-xl border border-[#00F5FF]/30 shadow-[0_0_15px_rgba(0,245,255,0.2)]">
+            <ShieldAlert size={24} className="text-[#00F5FF]" />
+          </div>
+          <h1 className="text-2xl font-bold tracking-wider">M<span className="text-[#00F5FF]">IQ</span></h1>
+        </div>
         
-        {/* 👉 TOP BAR (With Notifications) */}
-        <div className="h-16 border-b border-white/10 flex justify-end items-center px-8 bg-gray-950/80 backdrop-blur-md sticky top-0 z-10">
-          <div className="relative">
-            <button 
-              onClick={() => setShowNotifications(!showNotifications)} 
-              className="p-2 rounded-full hover:bg-white/10 transition-all relative"
-            >
-              <Bell size={22} className="text-gray-300" />
-              {unreadCount > 0 && (
-                <span className="absolute top-1 right-1 bg-red-500 text-white text-[10px] font-bold w-4 h-4 flex items-center justify-center rounded-full border-2 border-gray-950">
-                  {unreadCount}
-                </span>
-              )}
-            </button>
+        <nav className="flex flex-col px-4 gap-3 flex-1 mt-6">
+          <p className="px-3 text-[10px] font-bold text-[#64748B] uppercase tracking-widest mb-1">Command Center</p>
+          
+          <button onClick={() => setActiveTab('assets')} className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-medium ${activeTab === 'assets' ? 'bg-[#00F5FF]/10 text-[#00F5FF] border border-[#00F5FF]/20 shadow-[0_0_15px_rgba(0,245,255,0.1)]' : 'text-[#94A3B8] hover:bg-white/5 hover:text-[#00F5FF]'}`}>
+            <Server size={18} /> Assets
+          </button>
+          <button onClick={() => setActiveTab('issues')} className={`flex justify-between items-center px-4 py-3 rounded-xl transition-all font-medium ${activeTab === 'issues' ? 'bg-[#00F5FF]/10 text-[#00F5FF] border border-[#00F5FF]/20 shadow-[0_0_15px_rgba(0,245,255,0.1)]' : 'text-[#94A3B8] hover:bg-white/5 hover:text-[#00F5FF]'}`}>
+            <div className="flex items-center gap-3"><Tags size={18} /> Work Orders</div>
+            {issues.length > 0 && <span className={`text-[10px] py-0.5 px-2 rounded-full font-bold ${activeTab === 'issues' ? 'bg-[#00F5FF]/20' : 'bg-white/10'}`}>{issues.length}</span>}
+          </button>
+          <button onClick={() => setActiveTab('technicians')} className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-medium ${activeTab === 'technicians' ? 'bg-[#00F5FF]/10 text-[#00F5FF] border border-[#00F5FF]/20 shadow-[0_0_15px_rgba(0,245,255,0.1)]' : 'text-[#94A3B8] hover:bg-white/5 hover:text-[#00F5FF]'}`}>
+            <Users size={18} /> Cyber Team
+          </button>
+          
+          <p className="px-3 text-[10px] font-bold text-[#64748B] uppercase tracking-widest mt-6 mb-1">System</p>
+          <button onClick={() => setActiveTab('settings')} className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-medium ${activeTab === 'settings' ? 'bg-[#00F5FF]/10 text-[#00F5FF] border border-[#00F5FF]/20 shadow-[0_0_15px_rgba(0,245,255,0.1)]' : 'text-[#94A3B8] hover:bg-white/5 hover:text-[#00F5FF]'}`}>
+            <Settings size={18} /> Settings
+          </button>
 
-            {/* Notifications Dropdown */}
-            {showNotifications && (
-              <div className="absolute right-0 mt-2 w-80 bg-gray-800 border border-white/10 rounded-xl shadow-2xl overflow-hidden z-50">
-                <div className="p-4 border-b border-white/10 bg-gray-900 flex justify-between items-center">
-                  <h3 className="font-bold">Notifications</h3>
-                  <span className="text-xs text-cyan-400 cursor-pointer" onClick={() => setActiveTab('issues')}>View all</span>
+          <Link to="/technician" target="_blank" className="mt-8 flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-[#A855F7] border border-[#A855F7]/30 bg-[#A855F7]/10 hover:bg-[#A855F7]/20 hover:shadow-[0_0_15px_rgba(168,85,247,0.15)] transition-all font-semibold text-sm">
+            Tech Portal <ChevronRight size={16} />
+          </Link>
+        </nav>
+        
+        <div className="p-4 mt-auto">
+          <button onClick={handleLogout} className="w-full flex items-center justify-center gap-3 p-3 rounded-xl bg-[#FF4D6D]/10 border border-[#FF4D6D]/20 hover:shadow-[0_0_15px_rgba(255,77,109,0.2)] text-[#FF4D6D] font-medium transition-all">
+            <LogOut size={18} /> Sign Out
+          </button>
+        </div>
+      </div>
+
+      {/* 🚀 MAIN CONTENT AREA (👉 Sirf yeh hissa scroll hoga overflow-y-auto ke sath) */}
+      <div className="flex-1 h-full overflow-y-auto relative z-10 flex flex-col scroll-smooth">
+        
+        {/* 🚀 TOP NAVBAR */}
+        <div className="h-20 flex-shrink-0 flex justify-between items-center px-8 sticky top-0 z-30 bg-[#070B14]/70 backdrop-blur-xl border-b border-white/10">
+          <div className="flex items-center gap-4">
+            <h2 className="text-xl font-bold tracking-wide capitalize text-[#F8FAFC]">
+              {activeTab === 'issues' ? 'Work Orders' : activeTab === 'technicians' ? 'Team Roster' : activeTab}
+            </h2>
+          </div>
+
+          <div className="flex items-center gap-6">
+            <div className="relative">
+              <button onClick={() => setShowNotifications(!showNotifications)} className="p-2.5 rounded-xl border border-white/10 bg-white/5 hover:border-[#00F5FF]/50 hover:shadow-[0_0_12px_rgba(0,245,255,0.15)] transition-all relative">
+                <Bell size={18} className="text-[#94A3B8]" />
+                {unreadCount > 0 && (
+                  <span className="absolute -top-1.5 -right-1.5 bg-[#FF4D6D] text-white text-[10px] font-bold w-5 h-5 flex items-center justify-center rounded-full border border-[#070B14] shadow-[0_0_10px_rgba(255,77,109,0.5)]">
+                    {unreadCount}
+                  </span>
+                )}
+              </button>
+
+              {showNotifications && (
+                <div className="absolute right-0 mt-3 w-80 rounded-2xl shadow-2xl overflow-hidden border border-white/10 bg-[#0F172A]/90 backdrop-blur-2xl z-50">
+                  <div className="p-4 border-b border-white/10 flex justify-between items-center bg-white/5">
+                    <h3 className="font-bold text-sm text-[#F8FAFC]">System Alerts</h3>
+                    <span className="text-xs font-semibold text-[#00F5FF] cursor-pointer hover:underline" onClick={() => setActiveTab('issues')}>View all</span>
+                  </div>
+                  <div className="max-h-80 overflow-y-auto">
+                    {recentNotifications.length > 0 ? (
+                      recentNotifications.map(note => (
+                        <div key={note.id} className="p-4 border-b border-white/5 hover:bg-white/5 transition-colors flex gap-3 items-start">
+                          <div className={`p-1.5 rounded-full mt-0.5 border ${note.type === 'success' ? 'bg-[#22C55E]/10 border-[#22C55E]/30 text-[#22C55E]' : 'bg-[#3B82F6]/10 border-[#3B82F6]/30 text-[#00F5FF]'}`}>
+                            {note.type === 'success' ? <CheckCircle size={14} /> : <Clock size={14} />}
+                          </div>
+                          <p className="text-sm text-[#94A3B8]">
+                            {note.message}
+                          </p>
+                        </div>
+                      ))
+                    ) : (
+                      <div className="p-8 text-center text-[#64748B] text-sm">No new alerts.</div>
+                    )}
+                  </div>
                 </div>
-                <div className="max-h-80 overflow-y-auto">
-                  {recentNotifications.length > 0 ? (
-                    recentNotifications.map(note => (
-                      <div key={note.id} className="p-4 border-b border-white/5 hover:bg-white/5 transition-colors">
-                        <p className="text-sm text-gray-300">
-                          <span className={note.type === 'success' ? 'text-green-400 font-bold' : 'text-fuchsia-400 font-bold'}>
-                            {note.type === 'success' ? '✓ ' : '⚠️ '}
-                          </span>
-                          {note.message}
-                        </p>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="p-6 text-center text-gray-500 text-sm">No recent activity</div>
-                  )}
-                </div>
+              )}
+            </div>
+
+            <div className="h-8 w-px bg-white/10"></div>
+
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#00F5FF]/10 border border-[#00F5FF]/30 flex items-center justify-center text-[#00F5FF] font-bold shadow-[0_0_15px_rgba(0,245,255,0.15)]">
+                {adminEmail ? adminEmail.charAt(0).toUpperCase() : 'A'}
               </div>
-            )}
+              <div className="hidden md:block text-sm">
+                <p className="font-bold leading-tight text-[#F8FAFC]">Overlord</p>
+                <p className="text-xs text-[#64748B] font-mono">{adminEmail}</p>
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* PAGE CONTENT */}
-        <div className="p-8">
+        {/* 🚀 PAGE CONTENT (Yeh hissa easily expand aur scroll hoga) */}
+        <div className="p-8 max-w-7xl mx-auto w-full flex-1">
           {pageError && (
-            <div className="bg-red-500/20 border border-red-500 p-6 rounded-xl mb-6">
-              <h2 className="text-xl font-bold text-red-500">Database Error</h2>
-              <p className="text-red-400 mt-2">{pageError}</p>
+            <div className="bg-[#FF4D6D]/10 border border-[#FF4D6D]/30 text-[#FF4D6D] p-4 rounded-xl mb-6 flex items-center gap-3 backdrop-blur-md">
+              <ShieldAlert size={20} />
+              <p className="font-medium text-sm">{pageError}</p>
             </div>
           )}
 
           {loading ? (
-            <div className="text-cyan-400 animate-pulse text-xl text-center mt-20 font-bold">Loading Data...</div>
+            <div className="flex flex-col items-center justify-center h-64 gap-4">
+              <div className="w-12 h-12 border-4 border-white/5 border-t-[#00F5FF] rounded-full animate-spin shadow-[0_0_15px_rgba(0,245,255,0.5)]"></div>
+              <p className="font-mono text-[#00F5FF] text-sm tracking-widest animate-pulse">SYNCING DB...</p>
+            </div>
           ) : (
             <>
-              {/* ASSETS TAB */}
+              {/* --- ASSETS TAB --- */}
               {activeTab === 'assets' && (
-                <div>
-                  <div className="flex justify-between items-center mb-6">
-                    <h2 className="text-2xl font-bold">Active Assets</h2>
-                    <button onClick={() => setShowAssetForm(!showAssetForm)} className="bg-cyan-500 hover:bg-cyan-400 text-gray-900 px-4 py-2 rounded-lg font-bold flex items-center gap-2 transition-all">
-                      <Plus size={18} /> {showAssetForm ? 'Cancel' : 'Add New Asset'}
+                <div className="animate-in fade-in duration-300">
+                  <div className="flex justify-between items-center mb-8">
+                    <div>
+                      <h2 className="text-2xl font-bold tracking-wide">Network Assets</h2>
+                      <p className="text-sm mt-1 text-[#94A3B8]">Manage connected hardware and facilities.</p>
+                    </div>
+                    <button onClick={() => setShowAssetForm(!showAssetForm)} className="bg-[#00F5FF] text-[#061018] hover:bg-[#67F9FF] shadow-[0_0_20px_rgba(0,245,255,0.15)] hover:shadow-[0_0_25px_rgba(0,245,255,0.3)] px-5 py-2.5 rounded-xl font-bold flex items-center gap-2 transition-all">
+                      <Plus size={18} /> {showAssetForm ? 'Close Node' : 'Initialize Asset'}
                     </button>
                   </div>
 
                   {showAssetForm && (
-                    <form onSubmit={handleAddAsset} className="bg-white/5 p-6 rounded-2xl border border-white/10 mb-8 flex gap-4 items-end">
-                      <div className="flex-1">
-                        <label className="block text-sm text-gray-400 mb-1">Asset Name</label>
-                        <input type="text" required value={assetName} onChange={(e) => setAssetName(e.target.value)} className="w-full bg-black/50 border border-white/10 rounded-lg p-3 text-white outline-none focus:border-cyan-500" placeholder="e.g. Generator A" />
+                    <form onSubmit={handleAddAsset} className="bg-[#0F172A]/55 backdrop-blur-md border border-white/10 p-6 rounded-2xl mb-8 flex flex-col md:flex-row gap-5 items-end shadow-lg">
+                      <div className="flex-1 w-full">
+                        <label className="block text-xs font-bold uppercase tracking-wider text-[#94A3B8] mb-2">Asset Identifier</label>
+                        <input type="text" required value={assetName} onChange={(e) => setAssetName(e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-xl p-3 text-white placeholder-[#64748B] outline-none focus:border-[#00F5FF] focus:shadow-[0_0_12px_rgba(0,245,255,0.15)] transition-all font-mono" placeholder="e.g. SRV-001" />
                       </div>
-                      <div className="flex-1">
-                        <label className="block text-sm text-gray-400 mb-1">Location</label>
-                        <input type="text" required value={assetLocation} onChange={(e) => setAssetLocation(e.target.value)} className="w-full bg-black/50 border border-white/10 rounded-lg p-3 text-white outline-none focus:border-cyan-500" placeholder="e.g. Server Room" />
+                      <div className="flex-1 w-full">
+                        <label className="block text-xs font-bold uppercase tracking-wider text-[#94A3B8] mb-2">Sector / Location</label>
+                        <input type="text" required value={assetLocation} onChange={(e) => setAssetLocation(e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-xl p-3 text-white placeholder-[#64748B] outline-none focus:border-[#00F5FF] focus:shadow-[0_0_12px_rgba(0,245,255,0.15)] transition-all font-mono" placeholder="e.g. Server Rack Alpha" />
                       </div>
-                      <button type="submit" className="bg-cyan-500 text-gray-900 px-6 py-3 rounded-lg font-bold">Save Asset</button>
+                      <button type="submit" className="w-full md:w-auto bg-white/10 border border-white/20 hover:border-[#00F5FF]/50 hover:bg-[#00F5FF]/10 text-white px-8 py-3 rounded-xl font-semibold transition-all">Deploy</button>
                     </form>
                   )}
 
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {assets.map((asset) => (
-                      <div key={asset.id} className="bg-white/5 p-6 rounded-2xl border border-white/10 relative group">
-                        <button onClick={() => deleteAsset(asset.id)} className="absolute top-4 right-4 text-red-500 hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity">
-                          <Trash2 size={18} />
+                      <div key={asset.id} className="bg-[#0F172A]/55 backdrop-blur-md border border-white/10 p-6 rounded-2xl relative group hover:border-[#00F5FF]/30 hover:shadow-[0_0_20px_rgba(0,245,255,0.05)] transition-all">
+                        <button onClick={() => deleteAsset(asset.id)} className="absolute top-5 right-5 text-[#64748B] hover:text-[#FF4D6D] opacity-0 group-hover:opacity-100 transition-opacity bg-white/5 hover:bg-[#FF4D6D]/10 rounded-lg p-2 border border-transparent hover:border-[#FF4D6D]/30">
+                          <Trash2 size={16} />
                         </button>
-                        <h3 className="font-bold text-lg text-white mb-2 pr-8">{asset.name}</h3>
-                        <p className="text-gray-400 text-sm flex items-center gap-1 mb-4"><MapPin size={14}/> {asset.location}</p>
-                        
-                        <div className="bg-white p-2 rounded-xl inline-block mb-4">
-                          <QRCodeCanvas value={`${baseUrl}/public/asset/${asset.id}`} size={80} />
+                        <div className="w-12 h-12 rounded-xl mb-4 flex items-center justify-center bg-[#00F5FF]/10 border border-[#00F5FF]/20">
+                          <Server size={22} className="text-[#00F5FF]" />
                         </div>
+                        <h3 className="font-bold text-lg mb-1 pr-10 tracking-wide font-mono">{asset.name}</h3>
+                        <p className="text-sm flex items-center gap-1.5 mb-6 text-[#94A3B8]">
+                          <MapPin size={14}/> {asset.location}
+                        </p>
                         
-                        <div className="border-t border-white/10 pt-4">
-                          <Link to={`/public/asset/${asset.id}`} target="_blank" className="text-cyan-400 hover:text-cyan-300 text-sm flex items-center gap-1">
-                            <QrCode size={16}/> Preview Public Page
+                        <div className="flex items-center justify-between border-t border-white/10 pt-5">
+                          <Link to={`/public/asset/${asset.id}`} target="_blank" className="text-[#A855F7] hover:text-[#C084FC] text-xs font-bold uppercase tracking-widest flex items-center gap-1.5">
+                            <QrCode size={16}/> Access Port
                           </Link>
+                          <div className="bg-white/90 p-1.5 rounded-lg border border-white/20">
+                            <QRCodeCanvas value={`${baseUrl}/public/asset/${asset.id}`} size={40} />
+                          </div>
                         </div>
                       </div>
                     ))}
@@ -267,105 +304,129 @@ export default function Dashboard() {
                 </div>
               )}
 
-              {/* ISSUES TAB */}
+              {/* --- ISSUES TAB --- */}
               {activeTab === 'issues' && (
-                <div className="space-y-4">
-                  <h2 className="text-2xl font-bold mb-6">Maintenance Tickets</h2>
-                  {issues.map((issue) => (
-                    <div key={issue.id} className="bg-white/5 p-6 rounded-2xl border border-white/10 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                      <div className="flex-1">
-                        <h4 className="font-bold text-lg text-white">{issue.title}</h4>
-                        <p className="text-gray-400 text-sm mb-2">{issue.description}</p>
-                        <div className="flex flex-wrap gap-4 items-center">
-                          <span className="text-xs text-fuchsia-400 bg-fuchsia-400/10 px-2 py-1 rounded">Asset: {issue.assets?.name}</span>
-                          <span className="text-xs text-yellow-400 bg-yellow-400/10 px-2 py-1 rounded">Status: {issue.status || 'Open'}</span>
-                        </div>
-
-                        <div className="flex gap-4 mt-4">
-                          {/* User Image */}
-                          {issue.user_image ? (
-                            <div>
-                              <p className="text-xs text-gray-400 mb-1">Issue Photo (User):</p>
-                              <a href={issue.user_image} target="_blank" rel="noreferrer">
-                                <img src={issue.user_image} alt="Issue" className="w-32 h-20 object-cover rounded-lg border border-white/10 hover:border-cyan-400 transition-all cursor-zoom-in" />
-                              </a>
-                            </div>
-                          ) : (
-                            <div>
-                              <p className="text-xs text-gray-500 mb-1">No Issue Photo</p>
-                              <div className="w-32 h-20 bg-black/30 border border-dashed border-white/5 rounded-lg flex items-center justify-center text-xs text-gray-600">No Preview</div>
-                            </div>
-                          )}
-
-                          {/* Tech Completion Image */}
-                          {issue.tech_image ? (
-                            <div>
-                              <p className="text-xs text-green-400 mb-1">Completion Photo (Tech):</p>
-                              <a href={issue.tech_image} target="_blank" rel="noreferrer">
-                                <img src={issue.tech_image} alt="Completed" className="w-32 h-20 object-cover rounded-lg border border-green-500/20 hover:border-green-400 transition-all cursor-zoom-in" />
-                              </a>
-                            </div>
-                          ) : (
-                            issue.status === 'Completed' ? (
-                              <div>
-                                <p className="text-xs text-gray-500 mb-1">No Completion Photo</p>
-                                <div className="w-32 h-20 bg-black/30 border border-dashed border-white/5 rounded-lg flex items-center justify-center text-xs text-gray-600">No Image</div>
-                              </div>
-                            ) : null
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="flex flex-col gap-2 self-stretch md:self-auto justify-center min-w-[200px]">
-                        <select 
-                          onChange={(e) => assignTechnician(issue.id, e.target.value)}
-                          value={issue.assigned_to || ""}
-                          className="bg-gray-800 text-white p-2 rounded-lg text-sm border border-white/10 outline-none w-full"
-                          disabled={issue.status === 'Completed'}
-                        >
-                          <option value="" disabled>Assign Tech...</option>
-                          {technicians.map(tech => (
-                            <option key={tech.id} value={tech.name}>{tech.name} ({tech.role})</option>
-                          ))}
-                        </select>
-                      </div>
+                <div className="animate-in fade-in duration-300">
+                  <div className="flex justify-between items-center mb-8">
+                    <div>
+                      <h2 className="text-2xl font-bold tracking-wide">Active Work Orders</h2>
+                      <p className="text-sm mt-1 text-[#94A3B8]">Monitor system anomalies and dispatch tech units.</p>
                     </div>
-                  ))}
+                  </div>
+
+                  <div className="space-y-4">
+                    {issues.map((issue) => (
+                      <div key={issue.id} className="bg-[#0F172A]/55 backdrop-blur-md border border-white/10 p-6 rounded-2xl flex flex-col xl:flex-row gap-6 shadow-lg hover:border-white/20 transition-all">
+                        
+                        {/* Issue Details */}
+                        <div className="flex-1">
+                          <div className="flex items-center gap-3 mb-2">
+                            <h4 className="font-bold text-lg text-white">{issue.title}</h4>
+                            {/* Cyber Status Badges */}
+                            <span className={`text-[10px] uppercase tracking-widest px-2.5 py-1 rounded-md font-bold border ${
+                              issue.status === 'Completed' ? 'bg-[#22C55E]/15 text-[#22C55E] border-[#22C55E]/30 shadow-[0_0_10px_rgba(34,197,94,0.2)]' : 
+                              issue.status === 'In Progress' ? 'bg-[#3B82F6]/15 text-[#3B82F6] border-[#3B82F6]/30 shadow-[0_0_10px_rgba(59,130,246,0.2)]' : 
+                              'bg-[#F59E0B]/15 text-[#F59E0B] border-[#F59E0B]/30 shadow-[0_0_10px_rgba(245,158,11,0.2)]'
+                            }`}>
+                              {issue.status || 'Pending'}
+                            </span>
+                          </div>
+                          <p className="text-sm mb-4 leading-relaxed text-[#94A3B8]">{issue.description}</p>
+                          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm border bg-white/5 border-white/10">
+                            <MapPin size={14} className="text-[#64748B]" />
+                            <span className="font-mono text-[#00F5FF] text-xs uppercase tracking-wider">{issue.assets?.name}</span>
+                          </div>
+                        </div>
+
+                        {/* Image Evidence Area */}
+                        <div className="flex gap-4 p-4 rounded-xl border border-white/5 bg-black/20">
+                          <div className="w-24">
+                            <p className="text-[10px] font-bold uppercase tracking-wider mb-2 text-[#64748B]">Scan (User)</p>
+                            {issue.user_image ? (
+                              <a href={issue.user_image} target="_blank" rel="noreferrer">
+                                <img src={issue.user_image} alt="Issue" className="w-full h-16 object-cover rounded-lg border border-white/10 hover:border-[#00F5FF] hover:shadow-[0_0_10px_rgba(0,245,255,0.3)] transition-all" />
+                              </a>
+                            ) : (
+                              <div className="w-full h-16 bg-white/5 border border-dashed border-white/10 rounded-lg flex items-center justify-center text-[10px] text-[#64748B]">N/A</div>
+                            )}
+                          </div>
+                          
+                          <div className="w-24">
+                            <p className={`text-[10px] font-bold uppercase tracking-wider mb-2 ${issue.status === 'Completed' ? 'text-[#22C55E]' : 'text-[#64748B]'}`}>Proof (Tech)</p>
+                            {issue.tech_image ? (
+                              <a href={issue.tech_image} target="_blank" rel="noreferrer">
+                                <img src={issue.tech_image} alt="Completed" className="w-full h-16 object-cover rounded-lg border border-[#22C55E]/30 hover:border-[#22C55E] hover:shadow-[0_0_10px_rgba(34,197,94,0.3)] transition-all" />
+                              </a>
+                            ) : (
+                              <div className="w-full h-16 bg-white/5 border border-dashed border-white/10 rounded-lg flex items-center justify-center text-[10px] text-[#64748B]">
+                                {issue.status === 'Completed' ? 'N/A' : 'Awaiting'}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Assignee Actions */}
+                        <div className="flex flex-col justify-center min-w-[220px]">
+                          <label className="text-[10px] font-bold uppercase tracking-widest mb-1.5 text-[#94A3B8]">Dispatch Unit</label>
+                          <select 
+                            onChange={(e) => assignTechnician(issue.id, e.target.value)}
+                            value={issue.assigned_to || ""}
+                            className="w-full p-3 rounded-xl border bg-white/5 border-white/10 text-sm text-white outline-none focus:border-[#00F5FF] focus:shadow-[0_0_12px_rgba(0,245,255,0.15)] transition-all cursor-pointer font-mono disabled:opacity-50 disabled:cursor-not-allowed appearance-none"
+                            disabled={issue.status === 'Completed'}
+                          >
+                            <option value="" disabled className="bg-[#0F172A]">Select Unit...</option>
+                            {technicians.map(tech => (
+                              <option key={tech.id} value={tech.name} className="bg-[#0F172A] text-white">{tech.name} [{tech.role}]</option>
+                            ))}
+                          </select>
+                        </div>
+                        
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
 
-              {/* TECHNICIANS TAB */}
+              {/* --- TECHNICIANS TAB --- */}
               {activeTab === 'technicians' && (
-                <div>
-                  <div className="flex justify-between items-center mb-6">
-                    <h2 className="text-2xl font-bold">Technicians Directory</h2>
-                    <button onClick={() => setShowTechForm(!showTechForm)} className="bg-yellow-500 hover:bg-yellow-400 text-gray-900 px-4 py-2 rounded-lg font-bold flex items-center gap-2 transition-all">
-                      <Plus size={18} /> {showTechForm ? 'Cancel' : 'Add Technician'}
+                <div className="animate-in fade-in duration-300">
+                  <div className="flex justify-between items-center mb-8">
+                    <div>
+                      <h2 className="text-2xl font-bold tracking-wide">Cyber Team Roster</h2>
+                      <p className="text-sm mt-1 text-[#94A3B8]">Manage authorized maintenance personnel.</p>
+                    </div>
+                    <button onClick={() => setShowTechForm(!showTechForm)} className="bg-[#00F5FF] text-[#061018] hover:bg-[#67F9FF] shadow-[0_0_20px_rgba(0,245,255,0.15)] hover:shadow-[0_0_25px_rgba(0,245,255,0.3)] px-5 py-2.5 rounded-xl font-bold flex items-center gap-2 transition-all">
+                      <Plus size={18} /> {showTechForm ? 'Cancel Registration' : 'Register Unit'}
                     </button>
                   </div>
 
                   {showTechForm && (
-                    <form onSubmit={handleAddTech} className="bg-white/5 p-6 rounded-2xl border border-white/10 mb-8 flex gap-4 items-end">
-                      <div className="flex-1">
-                        <label className="block text-sm text-gray-400 mb-1">Technician Name</label>
-                        <input type="text" required value={techName} onChange={(e) => setTechName(e.target.value)} className="w-full bg-black/50 border border-white/10 rounded-lg p-3 text-white outline-none focus:border-yellow-500" placeholder="e.g. Ali Raza" />
+                    <form onSubmit={handleAddTech} className="bg-[#0F172A]/55 backdrop-blur-md border border-white/10 p-6 rounded-2xl mb-8 flex flex-col md:flex-row gap-5 items-end shadow-lg">
+                      <div className="flex-1 w-full">
+                        <label className="block text-xs font-bold uppercase tracking-wider text-[#94A3B8] mb-2">Unit Name</label>
+                        <input type="text" required value={techName} onChange={(e) => setTechName(e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-xl p-3 text-white placeholder-[#64748B] outline-none focus:border-[#00F5FF] focus:shadow-[0_0_12px_rgba(0,245,255,0.15)] transition-all font-mono" placeholder="e.g. Agent K" />
                       </div>
-                      <div className="flex-1">
-                        <label className="block text-sm text-gray-400 mb-1">Specialty / Role</label>
-                        <input type="text" required value={techRole} onChange={(e) => setTechRole(e.target.value)} className="w-full bg-black/50 border border-white/10 rounded-lg p-3 text-white outline-none focus:border-yellow-500" placeholder="e.g. Electrician" />
+                      <div className="flex-1 w-full">
+                        <label className="block text-xs font-bold uppercase tracking-wider text-[#94A3B8] mb-2">Specialization</label>
+                        <input type="text" required value={techRole} onChange={(e) => setTechRole(e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-xl p-3 text-white placeholder-[#64748B] outline-none focus:border-[#00F5FF] focus:shadow-[0_0_12px_rgba(0,245,255,0.15)] transition-all font-mono" placeholder="e.g. Hardware Engineer" />
                       </div>
-                      <button type="submit" className="bg-yellow-500 text-gray-900 px-6 py-3 rounded-lg font-bold">Save</button>
+                      <button type="submit" className="w-full md:w-auto bg-white/10 border border-white/20 hover:border-[#00F5FF]/50 hover:bg-[#00F5FF]/10 text-white px-8 py-3 rounded-xl font-semibold transition-all">Authorize</button>
                     </form>
                   )}
 
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {technicians.map((tech) => (
-                      <div key={tech.id} className="bg-white/5 p-6 rounded-2xl border border-white/10 flex justify-between items-center">
-                        <div>
-                          <h3 className="font-bold text-lg text-white">{tech.name}</h3>
-                          <p className="text-yellow-400 text-sm">{tech.role}</p>
+                      <div key={tech.id} className="bg-[#0F172A]/55 backdrop-blur-md border border-white/10 p-6 rounded-2xl flex justify-between items-center hover:border-white/20 transition-all shadow-lg group">
+                        <div className="flex items-center gap-4">
+                          <div className="w-12 h-12 rounded-xl bg-[#A855F7]/10 text-[#A855F7] border border-[#A855F7]/30 flex items-center justify-center font-bold text-lg font-mono shadow-[0_0_10px_rgba(168,85,247,0.1)]">
+                            {tech.name.charAt(0)}
+                          </div>
+                          <div>
+                            <h3 className="font-bold text-lg leading-tight tracking-wide">{tech.name}</h3>
+                            <p className="text-xs font-mono mt-1 text-[#00F5FF]">{tech.role}</p>
+                          </div>
                         </div>
-                        <button onClick={() => deleteTech(tech.id)} className="text-red-500 hover:text-red-400 bg-red-500/10 p-2 rounded-lg">
+                        <button onClick={() => deleteTech(tech.id)} className="text-[#64748B] hover:text-[#FF4D6D] bg-white/5 hover:bg-[#FF4D6D]/10 p-2.5 rounded-xl border border-transparent hover:border-[#FF4D6D]/30 transition-all">
                           <Trash2 size={18} />
                         </button>
                       </div>
@@ -374,78 +435,49 @@ export default function Dashboard() {
                 </div>
               )}
 
-              {/* 👉 SETTINGS TAB */}
+              {/* --- SETTINGS TAB --- */}
               {activeTab === 'settings' && (
-                <div className="max-w-3xl">
-                  <h2 className="text-2xl font-bold mb-8">Platform Settings</h2>
+                <div className="max-w-4xl animate-in fade-in duration-300">
+                  <div className="mb-8">
+                    <h2 className="text-2xl font-bold tracking-wide">Core Settings</h2>
+                    <p className="text-sm mt-1 text-[#94A3B8]">Configure system protocols and database integrity.</p>
+                  </div>
                   
                   {/* Profile Section */}
-                  <div className="bg-white/5 border border-white/10 p-6 rounded-2xl mb-6 flex items-start gap-4">
-                    <div className="p-3 bg-blue-500/20 text-blue-400 rounded-full">
-                      <User size={24} />
+                  <div className="bg-[#0F172A]/55 backdrop-blur-md border border-white/10 p-6 rounded-2xl mb-6 flex flex-col sm:flex-row items-start gap-6 shadow-lg">
+                    <div className="p-4 bg-[#3B82F6]/10 text-[#3B82F6] border border-[#3B82F6]/20 rounded-2xl shadow-[0_0_15px_rgba(59,130,246,0.15)]">
+                      <User size={28} />
                     </div>
-                    <div className="flex-1">
-                      <h3 className="text-lg font-bold mb-1">Admin Profile</h3>
-                      <p className="text-sm text-gray-400 mb-4">Manage your administrative account details.</p>
-                      <div className="bg-black/30 p-3 rounded-lg inline-block border border-white/5">
-                        <span className="text-xs text-gray-500 block mb-1">Logged in as</span>
-                        <span className="text-sm font-mono text-white">{adminEmail || "Loading email..."}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Preferences Section */}
-                  <div className="bg-white/5 border border-white/10 p-6 rounded-2xl mb-6 flex items-start gap-4">
-                    <div className="p-3 bg-purple-500/20 text-purple-400 rounded-full">
-                      <Palette size={24} />
-                    </div>
-                    <div className="flex-1">
-                      <h3 className="text-lg font-bold mb-1">System Preferences</h3>
-                      <p className="text-sm text-gray-400 mb-6">Customize how the dashboard behaves.</p>
+                    <div className="flex-1 w-full">
+                      <h3 className="text-lg font-bold mb-1">Commander Profile</h3>
+                      <p className="text-sm mb-6 text-[#94A3B8]">Primary auth token details.</p>
                       
-                      <div className="space-y-4 border-t border-white/10 pt-4">
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <p className="font-bold text-sm">Email Notifications</p>
-                            <p className="text-xs text-gray-500">Receive an email when a new ticket is generated.</p>
-                          </div>
-                          <button 
-                            onClick={() => setEmailAlerts(!emailAlerts)} 
-                            className={`w-12 h-6 rounded-full transition-all relative ${emailAlerts ? 'bg-cyan-500' : 'bg-gray-700'}`}
-                          >
-                            <div className={`w-4 h-4 bg-white rounded-full absolute top-1 transition-all ${emailAlerts ? 'left-7' : 'left-1'}`}></div>
-                          </button>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="p-4 rounded-xl border bg-white/5 border-white/10">
+                          <span className="text-[10px] font-bold uppercase tracking-widest block mb-1 text-[#64748B]">Terminal ID (Email)</span>
+                          <span className="font-mono text-sm text-white">{adminEmail || "Loading..."}</span>
                         </div>
-
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <p className="font-bold text-sm">Dark Mode</p>
-                            <p className="text-xs text-gray-500">Keep the dashboard in stealth mode.</p>
-                          </div>
-                          <button 
-                            onClick={() => setDarkMode(!darkMode)} 
-                            className={`w-12 h-6 rounded-full transition-all relative ${darkMode ? 'bg-cyan-500' : 'bg-gray-700'}`}
-                          >
-                            <div className={`w-4 h-4 bg-white rounded-full absolute top-1 transition-all ${darkMode ? 'left-7' : 'left-1'}`}></div>
-                          </button>
+                        <div className="p-4 rounded-xl border bg-white/5 border-white/10">
+                          <span className="text-[10px] font-bold uppercase tracking-widest block mb-1 text-[#64748B]">Clearance Level</span>
+                          <span className="font-mono text-sm text-[#00F5FF]">Level 9 (Super Admin)</span>
                         </div>
                       </div>
                     </div>
                   </div>
 
                   {/* Danger Zone */}
-                  <div className="bg-red-500/5 border border-red-500/20 p-6 rounded-2xl flex items-start gap-4">
-                    <div className="p-3 bg-red-500/20 text-red-400 rounded-full">
-                      <ShieldAlert size={24} />
+                  <div className="bg-[#FF4D6D]/5 backdrop-blur-md border border-[#FF4D6D]/20 p-6 rounded-2xl flex flex-col sm:flex-row items-start gap-6 shadow-[0_0_20px_rgba(255,77,109,0.05)]">
+                    <div className="p-4 bg-[#FF4D6D]/10 text-[#FF4D6D] border border-[#FF4D6D]/30 rounded-2xl shadow-[0_0_15px_rgba(255,77,109,0.15)]">
+                      <ShieldAlert size={28} />
                     </div>
-                    <div className="flex-1">
-                      <h3 className="text-lg font-bold text-red-400 mb-1">Danger Zone</h3>
-                      <p className="text-sm text-gray-400 mb-4">Permanent destructive actions for database management.</p>
+                    <div className="flex-1 w-full">
+                      <h3 className="text-lg font-bold text-[#FF4D6D] mb-1 tracking-wide">Destruction Protocol</h3>
+                      <p className="text-sm text-[#FF4D6D]/70 mb-6">Irreversible database actions. Proceed with extreme caution.</p>
                       <button 
                         onClick={clearCompletedTickets}
-                        className="bg-red-500/10 hover:bg-red-500/20 text-red-500 border border-red-500/30 px-4 py-2 rounded-lg text-sm font-bold transition-all flex items-center gap-2"
+                        className="bg-[#FF4D6D]/10 hover:bg-[#FF4D6D]/20 text-[#FF4D6D] border border-[#FF4D6D]/30 px-5 py-2.5 rounded-xl font-bold transition-all flex items-center gap-2 hover:shadow-[0_0_15px_rgba(255,77,109,0.2)]"
                       >
-                        <Trash2 size={16} /> Delete All "Completed" Tickets
+                        <Trash2 size={18} /> Purge Completed Logs
                       </button>
                     </div>
                   </div>
