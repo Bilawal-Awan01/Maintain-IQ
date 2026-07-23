@@ -1,7 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { LogOut, LayoutDashboard } from 'lucide-react';
-import { supabase } from '../Lib/supabase'; // Apna path check kar lein
-
+import { supabase } from '../Lib/supabase';
 export default function Navbar() {
   const navigate = useNavigate();
 

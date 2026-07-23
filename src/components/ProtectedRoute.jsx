@@ -22,7 +22,6 @@ export default function ProtectedRoute({ children }) {
   if (loading) {
     return (
       <div className="flex h-screen items-center justify-center bg-gray-900">
-        {/* Neon glowing loading text */}
         <div className="text-cyan-400 animate-pulse text-xl font-bold tracking-widest drop-shadow-[0_0_10px_rgba(34,211,238,0.8)]">
           INITIALIZING...
         </div>

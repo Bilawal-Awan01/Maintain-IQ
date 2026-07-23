@@ -33,7 +33,7 @@ export default function AssetDetails() {
         console.log("Starting upload process for:", imageFile.name);
         
         const fileExt = imageFile.name.split('.').pop();
-        const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 7)}.${fileExt}`; // More secure file name
+        const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 7)}.${fileExt}`; 
         const filePath = `user-reports/${fileName}`;
 
         const { data: uploadData, error: uploadError } = await supabase.storage
