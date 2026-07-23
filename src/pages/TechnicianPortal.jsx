@@ -129,22 +129,22 @@ export default function TechnicianPortal() {
           </div>
           
           <h1 className="text-3xl font-bold text-center tracking-wider mb-2 font-mono">
-            TECH <span className="text-[#00F5FF]">NODE</span>
+            TECH <span className="text-[#00F5FF]">PORTAL</span>
           </h1>
-          <p className="text-[#64748B] text-center mb-8 text-sm uppercase tracking-widest">{isLoginMode ? "Establish Connection" : "Register New Unit"}</p>
+          <p className="text-[#64748B] text-center mb-8 text-sm uppercase tracking-widest">{isLoginMode ? "Establish Connection" : "Register Yourself"}</p>
           
           <form onSubmit={handleAuth} className="space-y-4">
             {!isLoginMode && (
               <>
-                <input required type="text" placeholder="Unit Name (e.g. T-800)" value={name} onChange={(e) => setName(e.target.value)} className="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-white placeholder-[#64748B] outline-none focus:border-[#00F5FF] focus:shadow-[0_0_12px_rgba(0,245,255,0.15)] transition-all font-mono" />
-                <input required type="text" placeholder="Specialization (e.g. Network)" value={role} onChange={(e) => setRole(e.target.value)} className="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-white placeholder-[#64748B] outline-none focus:border-[#00F5FF] focus:shadow-[0_0_12px_rgba(0,245,255,0.15)] transition-all font-mono" />
+                <input required type="text" placeholder="Your name (e.g. Amir)" value={name} onChange={(e) => setName(e.target.value)} className="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-white placeholder-[#64748B] outline-none focus:border-[#00F5FF] focus:shadow-[0_0_12px_rgba(0,245,255,0.15)] transition-all font-mono" />
+                <input required type="text" placeholder="Specialization (e.g.Electrician)" value={role} onChange={(e) => setRole(e.target.value)} className="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-white placeholder-[#64748B] outline-none focus:border-[#00F5FF] focus:shadow-[0_0_12px_rgba(0,245,255,0.15)] transition-all font-mono" />
               </>
             )}
-            <input required type="email" placeholder="Identifier Email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-white placeholder-[#64748B] outline-none focus:border-[#00F5FF] focus:shadow-[0_0_12px_rgba(0,245,255,0.15)] transition-all font-mono" />
-            <input required type="password" placeholder="Access Code" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-white placeholder-[#64748B] outline-none focus:border-[#00F5FF] focus:shadow-[0_0_12px_rgba(0,245,255,0.15)] transition-all font-mono" />
+            <input required type="email" placeholder=" Email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-white placeholder-[#64748B] outline-none focus:border-[#00F5FF] focus:shadow-[0_0_12px_rgba(0,245,255,0.15)] transition-all font-mono" />
+            <input required type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)} className="w-full bg-black/40 border border-white/10 rounded-xl p-3 text-white placeholder-[#64748B] outline-none focus:border-[#00F5FF] focus:shadow-[0_0_12px_rgba(0,245,255,0.15)] transition-all font-mono" />
             
             <button type="submit" disabled={loading} className="w-full mt-4 bg-[#00F5FF] text-[#061018] font-bold tracking-widest p-3.5 rounded-xl hover:bg-[#67F9FF] shadow-[0_0_20px_rgba(0,245,255,0.2)] transition-all uppercase">
-              {loading ? "Processing..." : isLoginMode ? "Connect" : "Initialize"}
+              {loading ? "Processing..." : isLoginMode ? "Login" : "Sign UP"}
             </button>
           </form>
           
@@ -164,10 +164,8 @@ export default function TechnicianPortal() {
   const completedTasks = issues.filter(issue => issue.status === 'Completed');
 
   return (
-    // 👉 Fixed Main Wrapper
     <div className="min-h-screen bg-[#070B14] text-[#F8FAFC] p-6 md:p-12 font-sans relative">
       
-      {/* 👉 Ambient Background safely wrapped */}
       <div className="fixed inset-0 z-0 pointer-events-none overflow-hidden">
         <div className="absolute top-[-20%] left-[50%] w-[50%] h-[50%] bg-[#00F5FF]/5 rounded-full blur-[150px] pointer-events-none"></div>
       </div>
@@ -181,13 +179,13 @@ export default function TechnicianPortal() {
               {techUser.name.charAt(0)}
             </div>
             <div>
-              <p className="text-[10px] font-bold text-[#64748B] uppercase tracking-widest">Active Unit</p>
+              <p className="text-[10px] font-bold text-[#64748B] uppercase tracking-widest">Active Tech</p>
               <h1 className="text-2xl font-bold text-white tracking-wide">{techUser.name}</h1>
               <p className="text-[#00F5FF] text-xs font-mono">{techUser.role}</p>
             </div>
           </div>
           <button onClick={handleLogout} className="bg-[#FF4D6D]/10 border border-[#FF4D6D]/30 text-[#FF4D6D] hover:bg-[#FF4D6D]/20 px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all hover:shadow-[0_0_15px_rgba(255,77,109,0.2)] font-semibold text-sm">
-            <LogOut size={16} /> Disconnect
+            <LogOut size={16} /> Logout
           </button>
         </div>
 
@@ -235,7 +233,7 @@ export default function TechnicianPortal() {
           {/* COMPLETED TASKS */}
           <div>
             <h2 className="text-xl font-bold mb-6 flex items-center gap-2 text-[#22C55E] tracking-wide">
-              <CheckCircle size={20} className="text-[#22C55E]" /> Resolved Logs ({completedTasks.length})
+              <CheckCircle size={20} className="text-[#22C55E]" /> Completed Tasks  ({completedTasks.length})
             </h2>
             <div className="space-y-5">
               {completedTasks.length === 0 ? <p className="text-[#64748B] font-mono text-sm border border-dashed border-white/10 p-6 rounded-2xl text-center bg-white/5">No completed logs.</p> : completedTasks.map(task => (

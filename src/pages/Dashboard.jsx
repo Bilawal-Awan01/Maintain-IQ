@@ -27,8 +27,6 @@ export default function Dashboard() {
   const [showTechForm, setShowTechForm] = useState(false);
   const [techName, setTechName] = useState('');
   const [techRole, setTechRole] = useState('');
-
-  // Notifications State
   const [showNotifications, setShowNotifications] = useState(false);
 
   const fetchData = async () => {
@@ -122,7 +120,6 @@ export default function Dashboard() {
   const unreadCount = issues.filter(i => i.status === 'Open').length;
 
   return (
-    // ✨ YEH HAI WOH LINE JO MAIN BHOOL GAYA THA: "fixed inset-0" ensures 100% full screen lock
     <div className="fixed inset-0 flex font-sans bg-[#070B14] text-[#F8FAFC] overflow-hidden"> 
       
       {/* Background Effects */}
@@ -157,11 +154,11 @@ export default function Dashboard() {
             <Server size={18} /> Assets
           </button>
           <button onClick={() => { setActiveTab('issues'); setIsSidebarOpen(false); }} className={`flex justify-between items-center px-4 py-3 rounded-xl transition-all font-medium ${activeTab === 'issues' ? 'bg-[#00F5FF]/10 text-[#00F5FF] border border-[#00F5FF]/20 shadow-[0_0_15px_rgba(0,245,255,0.1)]' : 'text-[#94A3B8] hover:bg-white/5 hover:text-[#00F5FF]'}`}>
-            <div className="flex items-center gap-3"><Tags size={18} /> Work Orders</div>
+            <div className="flex items-center gap-3"><Tags size={18} /> Tasks</div>
             {issues.length > 0 && <span className={`text-[10px] py-0.5 px-2 rounded-full font-bold ${activeTab === 'issues' ? 'bg-[#00F5FF]/20' : 'bg-white/10'}`}>{issues.length}</span>}
           </button>
           <button onClick={() => { setActiveTab('technicians'); setIsSidebarOpen(false); }} className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all font-medium ${activeTab === 'technicians' ? 'bg-[#00F5FF]/10 text-[#00F5FF] border border-[#00F5FF]/20 shadow-[0_0_15px_rgba(0,245,255,0.1)]' : 'text-[#94A3B8] hover:bg-white/5 hover:text-[#00F5FF]'}`}>
-            <Users size={18} /> Cyber Team
+            <Users size={18} /> Tech team
           </button>
           
           <p className="px-3 text-[10px] font-bold text-[#64748B] uppercase tracking-widest mt-6 mb-1">System</p>
@@ -181,9 +178,7 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* 🚀 MAIN CONTENT AREA */}
-      <div className="flex-1 flex flex-col h-full overflow-hidden relative z-10 min-w-0 bg-[#070B14]">
-        
+      <div className="flex-1 flex flex-col h-full overflow-hidden relative z-10 min-w-0 bg-[#070B14]">        
         {/* TOP NAVBAR */}
         <div className="h-20 flex-shrink-0 flex justify-between items-center px-4 md:px-8 sticky top-0 z-30 bg-[#070B14]/70 backdrop-blur-xl border-b border-white/10">
           <div className="flex items-center gap-4">
@@ -191,7 +186,7 @@ export default function Dashboard() {
               <Menu size={24} />
             </button>
             <h2 className="text-xl font-bold tracking-wide capitalize text-[#F8FAFC] hidden md:block">
-              {activeTab === 'issues' ? 'Work Orders' : activeTab === 'technicians' ? 'Team Roster' : activeTab}
+              {activeTab === 'issues' ? 'Tasks' : activeTab === 'technicians' ? 'Team Technichians' : activeTab}
             </h2>
           </div>
 
@@ -237,7 +232,7 @@ export default function Dashboard() {
                 {adminEmail ? adminEmail.charAt(0).toUpperCase() : 'A'}
               </div>
               <div className="hidden md:block text-sm">
-                <p className="font-bold leading-tight text-[#F8FAFC]">Overlord</p>
+                <p className="font-bold leading-tight text-[#F8FAFC]">You</p>
                 <p className="text-xs text-[#64748B] font-mono">{adminEmail}</p>
               </div>
             </div>
@@ -266,7 +261,7 @@ export default function Dashboard() {
                   <div className="animate-in fade-in duration-300">
                     <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4 mb-8">
                       <div>
-                        <h2 className="text-2xl font-bold tracking-wide">Network Assets</h2>
+                        <h2 className="text-2xl font-bold tracking-wide">Assets</h2>
                         <p className="text-sm mt-1 text-[#94A3B8]">Manage connected hardware and facilities.</p>
                       </div>
                       <button onClick={() => setShowAssetForm(!showAssetForm)} className="bg-[#00F5FF] text-[#061018] hover:bg-[#67F9FF] shadow-[0_0_20px_rgba(0,245,255,0.15)] hover:shadow-[0_0_25px_rgba(0,245,255,0.3)] px-5 py-2.5 rounded-xl font-bold flex items-center justify-center gap-2 transition-all w-full md:w-auto">
@@ -277,14 +272,14 @@ export default function Dashboard() {
                     {showAssetForm && (
                       <form onSubmit={handleAddAsset} className="bg-[#0F172A]/55 backdrop-blur-md border border-white/10 p-6 rounded-2xl mb-8 flex flex-col md:flex-row gap-5 items-end shadow-lg">
                         <div className="flex-1 w-full">
-                          <label className="block text-xs font-bold uppercase tracking-wider text-[#94A3B8] mb-2">Asset Identifier</label>
-                          <input type="text" required value={assetName} onChange={(e) => setAssetName(e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-xl p-3 text-white placeholder-[#64748B] outline-none focus:border-[#00F5FF] focus:shadow-[0_0_12px_rgba(0,245,255,0.15)] transition-all font-mono" placeholder="e.g. SRV-001" />
+                          <label className="block text-xs font-bold uppercase tracking-wider text-[#94A3B8] mb-2">Asset Name</label>
+                          <input type="text" required value={assetName} onChange={(e) => setAssetName(e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-xl p-3 text-white placeholder-[#64748B] outline-none focus:border-[#00F5FF] focus:shadow-[0_0_12px_rgba(0,245,255,0.15)] transition-all font-mono" placeholder="e.g. Lights" />
                         </div>
                         <div className="flex-1 w-full">
                           <label className="block text-xs font-bold uppercase tracking-wider text-[#94A3B8] mb-2">Sector / Location</label>
-                          <input type="text" required value={assetLocation} onChange={(e) => setAssetLocation(e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-xl p-3 text-white placeholder-[#64748B] outline-none focus:border-[#00F5FF] focus:shadow-[0_0_12px_rgba(0,245,255,0.15)] transition-all font-mono" placeholder="e.g. Server Rack Alpha" />
+                          <input type="text" required value={assetLocation} onChange={(e) => setAssetLocation(e.target.value)} className="w-full bg-white/5 border border-white/10 rounded-xl p-3 text-white placeholder-[#64748B] outline-none focus:border-[#00F5FF] focus:shadow-[0_0_12px_rgba(0,245,255,0.15)] transition-all font-mono" placeholder="e.g. Office" />
                         </div>
-                        <button type="submit" className="w-full md:w-auto bg-white/10 border border-white/20 hover:border-[#00F5FF]/50 hover:bg-[#00F5FF]/10 text-white px-8 py-3 rounded-xl font-semibold transition-all">Deploy</button>
+                        <button type="submit" className="w-full md:w-auto bg-white/10 border border-white/20 hover:border-[#00F5FF]/50 hover:bg-[#00F5FF]/10 text-white px-8 py-3 rounded-xl font-semibold transition-all">ADD</button>
                       </form>
                     )}
 
@@ -328,7 +323,7 @@ export default function Dashboard() {
                   <div className="animate-in fade-in duration-300">
                     <div className="flex justify-between items-center mb-8">
                       <div>
-                        <h2 className="text-2xl font-bold tracking-wide">Active Work Orders</h2>
+                        <h2 className="text-2xl font-bold tracking-wide">Active Tasks</h2>
                         <p className="text-sm mt-1 text-[#94A3B8]">Monitor system anomalies and dispatch tech units.</p>
                       </div>
                     </div>
@@ -410,11 +405,11 @@ export default function Dashboard() {
                   <div className="animate-in fade-in duration-300">
                     <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4 mb-8">
                       <div>
-                        <h2 className="text-2xl font-bold tracking-wide">Cyber Team Roster</h2>
+                        <h2 className="text-2xl font-bold tracking-wide">Tech team </h2>
                         <p className="text-sm mt-1 text-[#94A3B8]">Manage authorized maintenance personnel.</p>
                       </div>
                       <button onClick={() => setShowTechForm(!showTechForm)} className="bg-[#00F5FF] text-[#061018] hover:bg-[#67F9FF] shadow-[0_0_20px_rgba(0,245,255,0.15)] hover:shadow-[0_0_25px_rgba(0,245,255,0.3)] px-5 py-2.5 rounded-xl font-bold flex items-center justify-center gap-2 transition-all w-full md:w-auto">
-                        <Plus size={18} /> {showTechForm ? 'Cancel Registration' : 'Register Unit'}
+                        <Plus size={18} /> {showTechForm ? 'Cancel Registration' : 'Register Technichian'}
                       </button>
                     </div>
 

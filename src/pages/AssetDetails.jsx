@@ -9,7 +9,7 @@ export default function AssetDetails() {
   const [asset, setAsset] = useState(null);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [imageFile, setImageFile] = useState(null); // 👈 New State for Image
+  const [imageFile, setImageFile] = useState(null); 
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -27,9 +27,8 @@ export default function AssetDetails() {
     let imageUrl = null;
 
     try {
-      console.log("Selected Image File Status:", imageFile); // 👈 Yeh test karega ke photo select hui ya nahi
+      console.log("Selected Image File Status:", imageFile); 
 
-      // 1. Image Upload Logic (using 'Evidence' bucket)
       if (imageFile) {
         console.log("Starting upload process for:", imageFile.name);
         
@@ -37,7 +36,6 @@ export default function AssetDetails() {
         const fileName = `${Date.now()}-${Math.random().toString(36).substring(2, 7)}.${fileExt}`; // More secure file name
         const filePath = `user-reports/${fileName}`;
 
-        // Supabase bucket mein upload request
         const { data: uploadData, error: uploadError } = await supabase.storage
           .from('Evidence')
           .upload(filePath, imageFile, {
@@ -51,10 +49,9 @@ export default function AssetDetails() {
         } else {
           console.log("Upload successful! File path:", uploadData.path);
           
-          // Public URL generate karna
           const { data } = supabase.storage.from('Evidence').getPublicUrl(filePath);
           imageUrl = data.publicUrl;
-          console.log("Generated Public URL:", imageUrl); // 👈 Agar yahan URL print ho gaya toh database mein lazmi jayega
+          console.log("Generated Public URL:", imageUrl); 
         }
       } else {
         console.log("No image was selected by the user.");
@@ -69,7 +66,7 @@ export default function AssetDetails() {
           description, 
           asset_id: id, 
           status: 'Open', 
-          user_image: imageUrl // 👈 exact database column mapping
+          user_image: imageUrl
         }
       ]);
 

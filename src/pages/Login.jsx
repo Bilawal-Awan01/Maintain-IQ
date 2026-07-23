@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../Lib/supabase';
-import { Shield, Wrench } from 'lucide-react'; // Shield icon added for admin feel
+import { Shield, Wrench } from 'lucide-react'; 
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -29,14 +29,12 @@ export default function Login() {
   };
 
   return (
-    // Dark futuristic background
+   
     <div className="relative flex min-h-screen items-center justify-center bg-[#070B14] px-4 overflow-hidden font-sans">
       
-      {/* Background Glowing Orbs */}
       <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-[#00F5FF]/10 rounded-full blur-[150px] pointer-events-none"></div>
       <div className="absolute bottom-1/4 right-1/4 w-96 h-96 bg-[#A855F7]/10 rounded-full blur-[150px] pointer-events-none"></div>
 
-      {/* Glassmorphism Card */}
       <div className="relative z-10 w-full max-w-md space-y-8 rounded-3xl border border-white/10 bg-[#0F172A]/60 p-8 shadow-[0_0_40px_rgba(0,0,0,0.5)] backdrop-blur-2xl">
         
         <div className="flex flex-col items-center">
@@ -103,7 +101,7 @@ export default function Login() {
             onClick={() => navigate('/technician')} 
             className="w-full bg-[#A855F7]/10 border border-[#A855F7]/30 text-[#A855F7] font-bold tracking-wider uppercase p-3 rounded-xl hover:bg-[#A855F7]/20 hover:shadow-[0_0_15px_rgba(168,85,247,0.2)] transition-all flex items-center justify-center gap-2 text-xs"
           >
-            <Wrench size={16} /> Tech Node Gateway
+            <Wrench size={16} /> Tech Portal 
           </button>
         </div>
 
